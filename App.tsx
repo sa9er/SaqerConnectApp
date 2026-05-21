@@ -1,118 +1,54 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import React, { useState } from 'react';
+import { SafeAreaView, StatusBar, View, TouchableOpacity, Text, StyleSheet } from 'react-native';
+import HomeScreen from './src/screens/Home/HomeScreen';
+import CallsScreen from './src/screens/Calls/CallsScreen';
+import MessagesScreen from './src/screens/Messages/MessagesScreen';
+import { colors, spacing } from './src/styles/theme';
 
-import React from 'react';
-import type {PropsWithChildren} from 'react';
-import {
-  SafeAreaView,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  View,
-} from 'react-native';
+type Screen = 'home' | 'calls' | 'messages' | 'family' | 'files';
 
-import {
-  Colors,
-  DebugInstructions,
-  Header,
-  LearnMoreLinks,
-  ReloadInstructions,
-} from 'react-native/Libraries/NewAppScreen';
+const App = () => {
+  const [currentScreen, setCurrentScreen] = useState<Screen>('home');
 
-type SectionProps = PropsWithChildren<{
-  title: string;
-}>;
-
-function Section({children, title}: SectionProps): React.JSX.Element {
-  const isDarkMode = useColorScheme() === 'dark';
-  return (
-    <View style={styles.sectionContainer}>
-      <Text
-        style={[
-          styles.sectionTitle,
-          {
-            color: isDarkMode ? Colors.white : Colors.black,
-          },
-        ]}>
-        {title}
-      </Text>
-      <Text
-        style={[
-          styles.sectionDescription,
-          {
-            color: isDarkMode ? Colors.light : Colors.dark,
-          },
-        ]}>
-        {children}
-      </Text>
-    </View>
-  );
-}
-
-function App(): React.JSX.Element {
-  const isDarkMode = useColorScheme() === 'dark';
-
-  const backgroundStyle = {
-    backgroundColor: isDarkMode ? Colors.darker : Colors.lighter,
+  const renderScreen = () => {
+    switch (currentScreen) {
+      case 'calls':
+        return <CallsScreen />;
+      case 'messages':
+        return <MessagesScreen />;
+      case 'family':
+      case 'files':
+        return (
+          <View style={styles.placeholder}>
+            <Text style={styles.placeholderIcon}>🚧</Text>
+            <Text style={styles.placeholderText}>Coming Soon</Text>
+          </View>
+        );
+      default:
+        return <HomeScreen onNavigate={(s) => setCurrentScreen(s as Screen)} />;
+    }
   };
 
   return (
-    <SafeAreaView style={backgroundStyle}>
-      <StatusBar
-        barStyle={isDarkMode ? 'light-content' : 'dark-content'}
-        backgroundColor={backgroundStyle.backgroundColor}
-      />
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        style={backgroundStyle}>
-        <Header />
-        <View
-          style={{
-            backgroundColor: isDarkMode ? Colors.black : Colors.white,
-          }}>
-          <Section title="Step One">
-            Edit <Text style={styles.highlight}>App.tsx</Text> to change this
-            screen and then come back to see your edits.
-          </Section>
-          <Section title="See Your Changes">
-            <ReloadInstructions />
-          </Section>
-          <Section title="Debug">
-            <DebugInstructions />
-          </Section>
-          <Section title="Learn More">
-            Read the docs to discover what to do next:
-          </Section>
-          <LearnMoreLinks />
-        </View>
-      </ScrollView>
+    <SafeAreaView style={styles.root}>
+      <StatusBar barStyle="light-content" backgroundColor={colors.background} />
+      {renderScreen()}
+      {currentScreen !== 'home' && (
+        <TouchableOpacity style={styles.backButton} onPress={() => setCurrentScreen('home')}>
+          <Text style={styles.backText}>← Home</Text>
+        </TouchableOpacity>
+      )}
     </SafeAreaView>
   );
-}
+};
 
 const styles = StyleSheet.create({
-  sectionContainer: {
-    marginTop: 32,
-    paddingHorizontal: 24,
-  },
-  sectionTitle: {
-    fontSize: 24,
-    fontWeight: '600',
-  },
-  sectionDescription: {
-    marginTop: 8,
-    fontSize: 18,
-    fontWeight: '400',
-  },
-  highlight: {
-    fontWeight: '700',
-  },
+  root: { flex: 1, backgroundColor: colors.background },
+  backButton: { position: 'absolute', top: spacing.xl, left: spacing.lg, padding: spacing.sm },
+  backText: { color: colors.primary, fontSize: 16 },
+  placeholder: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background },
+  placeholderIcon: { fontSize: 48, marginBottom: spacing.md },
+  placeholderText: { fontSize: 20, color: colors.textSecondary },
 });
 
 export default App;
